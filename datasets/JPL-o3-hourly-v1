@@ -1,0 +1,63 @@
+{
+    "collection": "JPL-o3-hourly-v1",
+    "description": "The JPL data provides ozone (O3) hourly. Data are stored in Cloud Optimized GeoTIFF (COG) format for efficient access.",
+    "is_periodic": false,
+    "item_assets": {
+        "speciesconcvv_o3": {
+            "description": "CONUS JPL modeled hourly Ozone (O3) level 0.",
+            "roles": [
+                "data",
+                "layer"
+            ],
+            "title": "JPL Ozone Concentration (SpeciesConcVV_O3)",
+            "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+        }
+    },
+    "license": "JPL",
+    "renders": {
+        "dashboard": {
+            "assets": ["speciesconcvv_o3"],
+            "bidx": 1,
+            "colormap_name": "viridis",
+            "resampling": "bilinear",
+            "rescale": [
+                [
+                    -130,
+                    -60
+                ]
+            ]
+        },
+        "speciesconcvv_o3": {
+            "assets": [
+                "speciesconcvv_o3"],
+            "bidx": 1,
+            "colormap_name": "viridis",
+            "resampling": "bilinear",
+            "rescale": [
+                [
+                    -130,
+                    -60
+                ]
+            ]
+        }
+    },
+    "spatial_extent": {
+        "xmin": -130,
+        "xmax": -60,
+        "ymin": 20,
+        "ymax": 50
+    },
+    "stac_version": "1.0.0",
+    "temporal": {
+        "interval": [
+            [
+                "2020-07-19T00:00:00Z",
+                "2020-07-31T00:00:00Z"
+            ]
+        ]
+    },
+    "time_density": "hourly",
+    "title": "JPL Ozone (O3",
+    "type": "cog",
+    "units": "molecules/cm²"
+}
