@@ -1,0 +1,48 @@
+## HMS Smoke Ingest Configuration
+{
+  "bucket": "airquality-data-store-develop",
+  "prefix": "airquality-data-store-develop/hms_smoke/hms_smoke_featuresdb/",
+  "vector": true,
+  "chunk_size": 1,
+  "worker_concurrency": 1,
+  "collection": "hms_smoke_product_noaa",
+ "filename_regex":".*\\.gpkg$",
+  "extra_flags": [
+    "-overwrite",
+    "-progress",
+    "-nlt",
+    "MULTIPOLYGON",
+    "-lco",
+    "GEOMETRY_NAME=geom",
+    "PG_USE_COPY",
+    "YES"
+  ],
+  "source_projection": "EPSG:4326",
+  "target_projection": "EPSG:4326",
+  "invalidate_cloudfront": true
+}
+
+## HMS Fire Ingest Configuration
+
+{
+  "bucket": "airquality-data-store-develop",
+  "prefix": "airquality-data-store-develop/hms_fire/hms_fire_featuresdb/",
+  "vector": true,
+  "chunk_size": 1,
+  "worker_concurrency": 1,
+  "collection": "hms_fire_product_noaa",
+ "filename_regex":".*\\.gpkg$",
+  "extra_flags": [
+    "-overwrite",
+    "-progress",
+    "-nlt",
+    "POINT",
+    "-lco",
+    "GEOMETRY_NAME=geom",
+    "PG_USE_COPY",
+    "YES"
+  ],
+  "source_projection": "EPSG:4326",
+  "target_projection": "EPSG:4326",
+  "invalidate_cloudfront": true
+}
