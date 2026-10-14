@@ -25,6 +25,45 @@
     "target_projection": "EPSG:4326",
     "invalidate_cloudfront": true
 }
+
+
+{
+    "bucket": "airquality-data-store-develop",
+    "prefix": "hms_smoke/hms_smoke_featuresdb/",
+    "vector": true,
+    "chunk_size": 1,
+    "worker_concurrency": 1,
+    "collection": "hms_smoke_product_noaa",
+    "extra_flags": [
+        "-append",
+        "-progress",
+        "-nlt",
+        "POLYGON",
+        "-lco",
+        "GEOMETRY_NAME=geom"
+    ],
+    "table_config": {
+        "schema": "public",
+        "indexes": [
+            {
+                "columns": ["datetime"],
+                "method": "btree",
+                "concurrently": true
+            },
+            {
+                "columns": ["satellite", "datetime", "density", "density_rank"],
+                "method": "btree",
+                "concurrently": true
+            }
+        ],
+        "analyze": true
+    },
+    "filename_regex": ".*hms_smoke20261013\\.gpkg$",
+    "source_projection": "EPSG:4326",
+    "target_projection": "EPSG:4326",
+    "invalidate_cloudfront": true
+}
+
 ## HMS Fire Ingest Configuration
 
 {
@@ -51,6 +90,44 @@
     ],
     "analyze": true
   },    
+    "source_projection": "EPSG:4326",
+    "target_projection": "EPSG:4326",
+    "invalidate_cloudfront": true
+}
+
+
+{
+    "bucket": "airquality-data-store-develop",
+    "prefix": "hms_fire/hms_fire_point_featuresdb/",
+    "vector": true,
+    "chunk_size": 1,
+    "worker_concurrency": 1,
+    "collection": "hms_fire_product_noaa",
+    "filename_regex": ".*hms_fire20261013\\.gpkg$",
+    "extra_flags": [
+        "-append",
+        "-progress",
+        "-nlt",
+        "POINT",
+        "-lco",
+        "GEOMETRY_NAME=geom"
+    ],
+    "table_config": {
+        "schema": "public",
+        "indexes": [
+            {
+                "columns": ["datetime"],
+                "method": "btree",
+                "concurrently": true
+            },
+            {
+                "columns": ["satellite", "datetime"],
+                "method": "btree",
+                "concurrently": true
+            }
+        ],
+        "analyze": true
+    },
     "source_projection": "EPSG:4326",
     "target_projection": "EPSG:4326",
     "invalidate_cloudfront": true

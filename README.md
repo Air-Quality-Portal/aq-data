@@ -13,6 +13,74 @@ Output GeoPackages keep every source shapefile column (lowercased) and add:
 
 ### Daily GeoPackages
 
+Fetch new daily files from NOAA HMS for both Fire and Smoke:
+
+```zsh
+python script/fetch_hms_to_s3.py   --start-date 2026-10-13 --end-date 2026-10-13
+```
+
+## Running the Script
+
+The `hms-gpkg.py` script processes daily HMS Fire and Smoke data and generates GeoPackages in the corresponding S3 output directories.
+
+### 1. Process a Range of Dates
+
+Set `day` to the start date and update the end date in the loop. The script processes both Fire and Smoke data for each day in the range.
+
+```bash
+day=20260930
+
+while [[ "$day" -le 20261012 ]]; do
+    python hms-gpkg.py \
+        "s3://airquality-data-store-develop/hms_fire/hms_fire${day}" \
+        "s3://airquality-data-store-develop/hms_fire/hms_fire_point_featuresdb" \
+        --kind fire --daily
+
+    python hms-gpkg.py \
+        "s3://airquality-data-store-develop/hms_smoke/hms/hms_smoke${day}" \
+        "s3://airquality-data-store-develop/hms_smoke/hms_smoke_featuresdb" \
+        --kind smoke --daily
+
+    day=$(date -d "$day + 1 day" '+%Y%m%d')
+done
+```
+
+**Configuration:**
+- `day`: Start date in `YYYYMMDD` format.
+- `20261012`: End date, inclusive.
+- `--kind fire` or `--kind smoke`: Selects the data product to process.
+- `--daily`: Enables daily processing.
+
+The loop processes every date from September 30, 2026, through October 12, 2026, inclusive.
+
+### 2. Process a Single Day
+
+To process only one day, run the commands directly with the desired date. Replace `20261013` with the target date.
+
+```bash
+day=20261013
+
+python hms-gpkg.py \
+    "s3://airquality-data-store-develop/hms_fire/hms_fire${day}" \
+    "s3://airquality-data-store-develop/hms_fire/hms_fire_point_featuresdb" \
+    --kind fire --daily
+
+python hms-gpkg.py \
+    "s3://airquality-data-store-develop/hms_smoke/hms/hms_smoke${day}" \
+    "s3://airquality-data-store-develop/hms_smoke/hms_smoke_featuresdb" \
+    --kind smoke --daily
+```
+
+To process only Fire or only Smoke, run the corresponding command and omit the other.
+
+**Note:** Ensure the source data exists for each requested date and that the script's output paths and S3 permissions are configured correctly.
+
+
+
+
+
+
+
 Convert daily fire shapefiles from 2020 through 2026, one GeoPackage per day:
 
 ```zsh
