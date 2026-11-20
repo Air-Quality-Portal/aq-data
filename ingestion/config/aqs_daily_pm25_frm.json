@@ -39,7 +39,7 @@
             "chunk_size": 1,
             "worker_concurrency": 1,
             "collection": "aqs_daily_pm25_frm",
-            "filename_regex": ".*daily_88101_(200[5-9]|201[0-9]|202[0-5])\\.csv$",
+            "filename_regex": ".*daily_88101_(200[0-9]|201[0-9]|202[0-5])\\.csv$",
             "extra_flags": [
                 "-append",
                 "-nln",
