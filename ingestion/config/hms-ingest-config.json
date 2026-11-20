@@ -58,7 +58,7 @@
         ],
         "analyze": true
     },
-    "filename_regex": ".*hms_smoke20261013\\.gpkg$",
+    "filename_regex": ".*hms_smoke(202610(0[1-9]|[12][0-9]|3[01])|202611(0[1-9]|1[0-8]))\\.gpkg$",
     "source_projection": "EPSG:4326",
     "target_projection": "EPSG:4326",
     "invalidate_cloudfront": true
@@ -103,7 +103,7 @@
     "chunk_size": 1,
     "worker_concurrency": 1,
     "collection": "hms_fire_product_noaa",
-    "filename_regex": ".*hms_fire20261013\\.gpkg$",
+    "filename_regex": ".*hms_fire(202610(0[1-9]|[12][0-9]|3[01])|202611(0[1-9]|1[0-8]))\\.gpkg$",
     "extra_flags": [
         "-append",
         "-progress",
