@@ -20,6 +20,8 @@
                 "AUTODETECT_SIZE_LIMIT=0",
                 "-oo",
                 "EMPTY_STRING_AS_NULL=YES",
+                "-lco",
+                "SPATIAL_INDEX=NONE",
                 "--config",
                 "PG_USE_COPY",
                 "YES",
@@ -48,6 +50,8 @@
                 "Y_POSSIBLE_NAMES=latitude",
                 "-oo",
                 "EMPTY_STRING_AS_NULL=YES",
+                "-lco",
+                "SPATIAL_INDEX=NONE",
                 "--config",
                 "PG_USE_COPY",
                 "YES"
