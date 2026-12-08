@@ -1,0 +1,6 @@
+name: notebook
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - gdal
