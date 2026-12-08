@@ -1,0 +1,20 @@
+algorithm_name: noaa_hms_smoke_fire
+algorithm_version: "0.1"
+algorithm_description: Conversion of HMS shapefiles to geopackages for VEDA ingestion
+code_repository: https://github.com/Air-Quality-Portal/aq-data.git
+run_command: dps/run_hms.sh
+build_command: dps/build-env.sh
+ram_min: 4
+cores_min: 2
+base_container_url: mas.maap-project.org/root/maap-workspaces/custom_images/maap_base:v6.0.0
+author: VEDA
+license: TBD
+inputs:
+  - name: day
+    label: day
+    doc: Date in YYYYMMDD
+    type: int?
+outputs:
+  - name: out
+    type: Directory
+outdir_max: 20

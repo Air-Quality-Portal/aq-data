@@ -4,3 +4,6 @@ channels:
   - nodefaults
 dependencies:
   - gdal
+  - pip
+  - pip:
+      - maap-py
