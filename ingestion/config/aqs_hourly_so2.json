@@ -1,0 +1,90 @@
+{
+    "dag_configs": [
+        {
+            "bucket": "airquality-data-store-develop",
+            "prefix": "aqs/hourly/so2/",
+            "vector": true,
+            "chunk_size": 1,
+            "collection": "aqs_hourly_so2",
+            "extra_flags": [
+                "-append",
+                "-nln",
+                "aqs_hourly_so2",
+                "-oo",
+                "X_POSSIBLE_NAMES=longitude",
+                "-oo",
+                "Y_POSSIBLE_NAMES=latitude",
+                "-oo",
+                "AUTODETECT_TYPE=YES",
+                "-oo",
+                "AUTODETECT_SIZE_LIMIT=0",
+                "-oo",
+                "EMPTY_STRING_AS_NULL=YES",
+                "-lco",
+                "SPATIAL_INDEX=NONE",
+                "--config",
+                "PG_USE_COPY",
+                "YES",
+                "-mapFieldType",
+                "Integer=Real"
+            ],
+            "filename_regex": ".*hourly_42401_2026\\.csv$",
+            "source_projection": "EPSG:4326",
+            "target_projection": "EPSG:4326",
+            "worker_concurrency": 1,
+            "invalidate_cloudfront": true
+        },
+        {
+            "bucket": "airquality-data-store-develop",
+            "prefix": "aqs/hourly/so2/",
+            "vector": true,
+            "chunk_size": 1,
+            "collection": "aqs_hourly_so2",
+            "extra_flags": [
+                "-append",
+                "-nln",
+                "aqs_hourly_so2",
+                "-oo",
+                "X_POSSIBLE_NAMES=longitude",
+                "-oo",
+                "Y_POSSIBLE_NAMES=latitude",
+                "-oo",
+                "EMPTY_STRING_AS_NULL=YES",
+                "-lco",
+                "SPATIAL_INDEX=NONE",
+                "--config",
+                "PG_USE_COPY",
+                "YES"
+            ],
+            "table_config": {
+                "schema": "public",
+                "analyze": true,
+                "indexes": [
+                    {
+                        "method": "btree",
+                        "columns": [
+                            "datetime_gmt_utc"
+                        ],
+                        "concurrently": true
+                    },
+                    {
+                        "method": "btree",
+                        "columns": [
+                            "state_code",
+                            "county_code",
+                            "site_num",
+                            "poc",
+                            "datetime_gmt_utc"
+                        ],
+                        "concurrently": true
+                    }
+                ]
+            },
+            "filename_regex": ".*hourly_42401_(200[0-9]|201[0-9]|202[0-5])\\.csv$",
+            "source_projection": "EPSG:4326",
+            "target_projection": "EPSG:4326",
+            "worker_concurrency": 1,
+            "invalidate_cloudfront": true
+        }
+    ]
+}
