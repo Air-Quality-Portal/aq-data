@@ -1,0 +1,114 @@
+{
+    "dag_configs": [
+        {
+            "bucket": "airquality-data-store-develop",
+            "prefix": "airnow/hourly/co/",
+            "vector": true,
+            "chunk_size": 1,
+            "worker_concurrency": 1,
+            "collection": "airnow_hourly_co",
+            "filename_regex": ".*20260601_000030113\\.csv$",
+            "extra_flags": [
+                "-append",
+                "-nln",
+                "airnow_hourly_co",
+                "-oo",
+                "X_POSSIBLE_NAMES=longitude",
+                "-oo",
+                "Y_POSSIBLE_NAMES=latitude",
+                "-oo",
+                "AUTODETECT_TYPE=YES",
+                "-oo",
+                "AUTODETECT_SIZE_LIMIT=0",
+                "-oo",
+                "EMPTY_STRING_AS_NULL=YES",
+                "-oo",
+                "QUOTED_FIELDS_AS_STRING=YES",
+                "--config",
+                "PG_USE_COPY",
+                "YES",
+                "-mapFieldType",
+                "Integer=Real"
+            ],
+            "table_config": {
+                "schema": "public",
+                "indexes": [
+                    {
+                        "columns": [
+                            "datetime_gmt_utc"
+                        ],
+                        "method": "btree",
+                        "concurrently": true
+                    },
+                    {
+                        "columns": [
+                            "aqsid",
+                            "datetime_gmt_utc"
+                        ],
+                        "method": "btree",
+                        "concurrently": true
+                    }
+                ],
+                "analyze": true
+            },
+            "source_projection": "EPSG:4326",
+            "target_projection": "EPSG:4326",
+            "invalidate_cloudfront": true
+        },
+        {
+            "bucket": "airquality-data-store-develop",
+            "prefix": "airnow/hourly/co/",
+            "vector": true,
+            "chunk_size": 1,
+            "worker_concurrency": 1,
+            "collection": "airnow_hourly_co",
+            "filename_regex": "^(?!.*20260601_000030113\\.csv$).*\\d{8}_[A-Za-z0-9_-]+\\.csv$",
+            "extra_flags": [
+                "-append",
+                "-nln",
+                "airnow_hourly_co",
+                "-oo",
+                "X_POSSIBLE_NAMES=longitude",
+                "-oo",
+                "Y_POSSIBLE_NAMES=latitude",
+                "-oo",
+                "AUTODETECT_TYPE=YES",
+                "-oo",
+                "AUTODETECT_SIZE_LIMIT=0",
+                "-oo",
+                "EMPTY_STRING_AS_NULL=YES",
+                "-oo",
+                "QUOTED_FIELDS_AS_STRING=YES",
+                "--config",
+                "PG_USE_COPY",
+                "YES",
+                "-mapFieldType",
+                "Integer=Real"
+            ],
+            "table_config": {
+                "schema": "public",
+                "indexes": [
+                    {
+                        "columns": [
+                            "datetime_gmt_utc"
+                        ],
+                        "method": "btree",
+                        "concurrently": true
+                    },
+                    {
+                        "columns": [
+                            "aqsid",
+                            "datetime_gmt_utc"
+                        ],
+                        "method": "btree",
+                        "concurrently": true
+                    }
+                ],
+                "analyze": true
+            },
+            "source_projection": "EPSG:4326",
+            "target_projection": "EPSG:4326",
+            "invalidate_cloudfront": true
+        }        
+    ]
+}

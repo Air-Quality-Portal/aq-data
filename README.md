@@ -194,3 +194,29 @@ Set these in the parameters cell, then run the notebook top to bottom:
 | `DRY_RUN` | `True` downloads and processes without uploading |
 
 AWS credentials are read from the environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) or `AWS_PROFILE`; never paste keys into the notebook.
+
+## AirNow Hourly Data
+
+Two scripts in `script/` (standard library only; `boto3` is needed just for `s3://` paths). Dates are `YYYYMMDD` or `YYYY-MM-DD`; `--end-date` defaults to today (UTC).
+
+**1. Fetch** `HourlyData_YYYYMMDDHH.dat` (hours 00-23) and each day's `active-sites.dat` from files.airnowtech.org, unchanged, into `<output>/YYYYMMDD/`. Existing files are skipped, except hourly files from the last 48 hours, which AirNow keeps revising.
+
+```bash
+python script/fetch_airnow_hourly.py --start-date 20260601 --end-date 20261130 \
+    --output s3://airquality-data-store-develop/airnow/raw
+```
+
+**2. Process** the raw files into one CSV per parameter, site and day, with every hour of that day as a row: `<output>/<parameter>/YYYYMMDD_AQSID.csv` (e.g. `co/20260601_000030113.csv`).
+
+```bash
+python script/process_airnow_hourly.py --start-date 20260601 --end-date 20261130 \
+    --input s3://airquality-data-store-develop/airnow/raw \
+    --output s3://airquality-data-store-develop/airnow/hourly
+```
+
+- Parameters kept (folder): `NO2T` (no2), `SO2` (so2), `CO` (co), `PM2.5` (pm25), `PM10` (pm10), `OZONE` (ozone). Change them with `--parameters`, e.g. `--parameters NO2T,NO2,SO2,CO,PM2.5,PM10,OZONE`.
+- CSV columns: `datetime_gmt_utc, aqsid, site_name, gmt_offset, parameter, units, value, data_source, latitude, longitude, network_code`.
+- `latitude`/`longitude` are decimal degrees converted from the degrees/minutes/seconds columns of that day's `active-sites.dat`; `network_code` is that file's last column. Sites missing from `active-sites.dat` get blank coordinates.
+- Without `--input`/`--output` both scripts use local folders under `data/airnow/` (git-ignored).
+- One day produces about 3,700 CSV files (all sites, all 6 parameters).
+- Text columns (`aqsid`, `site_name`, ...) are quoted in the CSVs on purpose: the ingest configs (`ingestion/config/airnow_hourly_<parameter>.json`) set `QUOTED_FIELDS_AS_STRING=YES`, which keeps IDs like `060410001` as strings. Without it GDAL types `aqsid` differently in each file (integer, bigint or text) and appends fail.
