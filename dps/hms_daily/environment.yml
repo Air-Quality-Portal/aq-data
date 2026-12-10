@@ -1,0 +1,10 @@
+name: aq_hms_dps
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - boto3
+  - pandas
+  - geopandas
+  - pyogrio
+  - shapely
