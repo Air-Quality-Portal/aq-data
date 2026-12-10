@@ -152,6 +152,129 @@ python script/check_hms_gpkg.py \
 
 Pass `--count 10` to validate ten random files instead.
 
+## Daily HMS on MAAP DPS
+
+The daily HMS job (fetch from NOAA, then build GeoPackages) runs as a [MAAP DPS](https://docs.maap-project.org/en/latest/technical_tutorials/dps_tutorial/dps_tutorial_demo.html) algorithm named `aq-hms-daily`. A scheduler submits it once a day.
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `dps/hms_daily/algorithm_config.yaml` | Algorithm registration: repo, image, resources, inputs |
+| `dps/hms_daily/build-env.sh` | Build step: creates the `aq_hms_dps` conda env from `environment.yml` |
+| `dps/hms_daily/run.sh` | DPS entrypoint: parses `--start_date --end_date --kind`, runs the wrapper in the conda env |
+| `script/run_hms_daily.py` | Wrapper: picks dates, runs fetch then GPKG build, writes the run report |
+
+### Flow
+
+```
+scheduler (cron / GitHub Actions / EventBridge)
+   │  maap.submitJob(start_date="", end_date="", kind="all")
+   ▼
+DPS worker ── dps/hms_daily/run.sh
+   │  parse named flags; blank dates are not passed on
+   ▼
+script/run_hms_daily.py
+   │  dates: end = yesterday (UTC), start = end; today is never processed
+   ├─1─► script/fetch_hms_to_s3.py
+   │       NOAA HMS ZIP ─► s3://airquality-data-store-develop/hms_fire/hms_fire<YYYYMMDD>.*
+   │                       s3://airquality-data-store-develop/hms_smoke/hms/hms_smoke<YYYYMMDD>.*
+   │       (404 = not published yet: reported, not a failure)
+   └─2─► for each day and kind, if the .shp exists in S3:
+           script/hms-gpkg.py <shapefile prefix> <featuresdb prefix> --kind <kind> --daily
+             ─► hms_fire/hms_fire_point_featuresdb/hms_fire<YYYYMMDD>.gpkg
+             ─► hms_smoke/hms_smoke_featuresdb/hms_smoke<YYYYMMDD>.gpkg
+   ▼
+output/hms_daily_<YYYYMMDD>.json   (per day/kind status: ok, error, skipped_no_shapefile)
+exit code 1 if the fetch or any GPKG step failed, so the DPS job is marked failed
+```
+
+### Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `start_date` | blank | `YYYY-MM-DD`. Blank means the end date |
+| `end_date` | blank | `YYYY-MM-DD`, inclusive. Blank means yesterday (UTC). Dates after yesterday are rejected |
+| `kind` | `all` | `all`, `fire` or `smoke` |
+
+With all inputs blank the job processes yesterday only.
+
+### Prerequisites
+
+- The DPS worker role can read and write `s3://airquality-data-store-develop`.
+- The worker can make outbound HTTPS requests to `satepsanone.nesdis.noaa.gov`.
+- Before registering, replace the `repository_url`/`code_repository`, image and resource values in `algorithm_config.yaml` if they differ for your setup, then push the branch. DPS clones the repo at `algorithm_version`.
+
+### Run locally (no DPS)
+
+Needs the packages from `dps/hms_daily/environment.yml` and AWS credentials.
+
+```zsh
+# yesterday (UTC), fire and smoke
+python script/run_hms_daily.py
+
+# one specific day
+python script/run_hms_daily.py --start-date 2026-10-13 --end-date 2026-10-13
+
+# a backfill range, smoke only
+python script/run_hms_daily.py --start-date 2026-09-30 --end-date 2026-10-12 --kind smoke
+```
+
+The run report is written to `./output/` by default (`--output-dir` changes it).
+
+### Register on MAAP
+
+From a MAAP workspace, after pushing the branch:
+
+```python
+from maap.maap import MAAP
+
+maap = MAAP()
+maap.register_algorithm_from_yaml_file("dps/hms_daily/algorithm_config.yaml")
+```
+
+Wait for the build to finish before submitting jobs. Re-register after changing `algorithm_config.yaml`, `build-env.sh` or `environment.yml`.
+
+### Submit a job
+
+```python
+# daily run: blank dates mean yesterday
+job = maap.submitJob(
+    identifier="hms-daily",
+    algo_id="aq-hms-daily",
+    version="main",
+    queue="<your-queue>",
+    start_date="",
+    end_date="",
+    kind="all",
+)
+
+# one specific day (use this first to smoke test)
+job = maap.submitJob(
+    identifier="hms-2026-10-13",
+    algo_id="aq-hms-daily",
+    version="main",
+    queue="<your-queue>",
+    start_date="2026-10-13",
+    end_date="2026-10-13",
+    kind="all",
+)
+
+print(job.id)
+print(job.retrieve_status())   # Accepted, Running, Succeeded or Failed
+print(job.retrieve_result())   # location of output/ with the JSON report
+```
+
+### Schedule it
+
+DPS has no built-in cron. Call the daily `submitJob` above from a scheduler, for example a GitHub Actions `schedule:` trigger or an EventBridge rule, once a day after NOAA publishes (for example 06:00 UTC).
+
+### Notes
+
+- A day whose NOAA file is not published at run time is skipped and not retried by the next run. Backfill it with explicit dates.
+- Re-running a day overwrites its shapefile components and GeoPackage.
+- Daily GeoPackages need their own ingest config `filename_regex`, for example `^.*hms_smoke\\d{8}\\.gpkg$`; the current `hms-ingest-config.json` points at the combined file.
+
 ## Combine HMS GeoPackages
 
 Combine every GeoPackage under an input directory or S3 prefix into one GeoPackage.

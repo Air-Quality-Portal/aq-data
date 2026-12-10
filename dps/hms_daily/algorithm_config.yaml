@@ -1,0 +1,45 @@
+algorithm_name: aq-hms-daily
+# git ref DPS clones (branch or tag). Pin a tag for reproducible production runs.
+algorithm_version: main
+algorithm_description: >-
+  Daily NOAA HMS fire-point and smoke-polygon ingest. Downloads the shapefile ZIPs
+  from NOAA NESDIS for the requested date range, uploads the shapefile components to
+  s3://airquality-data-store-develop, then builds one GeoPackage per day and kind.
+  With no inputs it processes yesterday (UTC) only; the current day is never processed.
+code_repository: https://github.com/Air-Quality-Portal/aq-data.git
+# MAAP clones the repo to /app/<repo-name>/ and runs these from /app, so the
+# command paths MUST be prefixed with the repo directory name.
+build_command: aq-data/dps/hms_daily/build-env.sh
+run_command: aq-data/dps/hms_daily/run.sh
+base_container_url: mas.maap-project.org/root/maap-workspaces/custom_images/maap_base:v4.2.0
+ram_min: 8
+cores_min: 2
+outdir_max: 10
+author: Air Quality Portal
+contributor: Air Quality Portal
+license: Apache-2.0
+release_notes: Initial daily HMS fetch + GPKG DPS integration.
+citation: ""
+keywords: hms, noaa, smoke, fire, gpkg, air quality
+# AWS: no file input. The DPS-worker role needs read/write on
+# s3://airquality-data-store-develop (hms_fire/, hms_smoke/). Outbound HTTPS to
+# satepsanone.nesdis.noaa.gov is also required.
+inputs:
+  - name: start_date
+    label: Start date
+    doc: "YYYY-MM-DD. Leave blank to default to the end date (yesterday UTC if that is blank too)."
+    type: string
+    default: ""
+  - name: end_date
+    label: End date
+    doc: "YYYY-MM-DD, inclusive. Leave blank for yesterday (UTC). Must not be later than yesterday."
+    type: string
+    default: ""
+  - name: kind
+    label: Product kind
+    doc: "all, fire or smoke."
+    type: string
+    default: "all"
+outputs:
+  - name: output
+    type: Directory
